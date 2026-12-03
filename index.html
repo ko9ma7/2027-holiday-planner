@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 달력 만들기 · 황금연휴 &amp; 연차 계산기 | KO9MA LAB</title>
+  <meta name="description" content="2027년 대한민국 공휴일과 7개 대체공휴일(노동절·제헌절 포함)을 반영한 인터랙티브 2027 달력 만들기 &amp; 연차 시뮬레이터. A4 인쇄/PDF 저장과 URL 공유를 무료로 지원합니다." />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="navy">
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">2027</span>
+        <div>
+          <h1>2027 황금연휴 · 나만의 달력 만들기</h1>
+          <p class="subtitle">우주항공청 2027 월력요항 기준 · 대체공휴일 7일 완벽 반영</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="theme-switcher" role="group" aria-label="테마 선택">
+          <button type="button" class="theme-btn active" data-set-theme="navy" title="에디토리얼 네이비">네이비</button>
+          <button type="button" class="theme-btn" data-set-theme="sage" title="세이지 그린">세이지</button>
+          <button type="button" class="theme-btn" data-set-theme="coral" title="웜 코랄">코랄</button>
+        </div>
+        <button type="button" id="shareBtn" class="btn btn-secondary">링크 복사</button>
+        <button type="button" id="printBtn" class="btn btn-primary">A4 인쇄 / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 실시간 연차 효율 대시보드 -->
+    <section class="dashboard no-print" aria-label="연차 효율 요약">
+      <div class="stat-card">
+        <span class="stat-label">2027 공식 공휴일 + 주말</span>
+        <strong class="stat-value">119일</strong>
+        <span class="stat-note">관공서 공휴일 72일 · 대체공휴일 7일</span>
+      </div>
+      <div class="stat-card highlight">
+        <span class="stat-label">내가 찍은 연차</span>
+        <strong class="stat-value" id="usedLeaveCount">0일</strong>
+        <span class="stat-note">날짜를 클릭해 연차 ON/OFF</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">확보한 연속 황금연휴</span>
+        <strong class="stat-value" id="longestStreak">4일</strong>
+        <span class="stat-note" id="streakDetail">기본 최장: 설날 2/6~2/9</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">개인 일정 / 기념일</span>
+        <strong class="stat-value" id="memoCount">0건</strong>
+        <span class="stat-note">우클릭 또는 더블클릭으로 메모</span>
+      </div>
+    </section>
+
+    <!-- 원클릭 황금연휴 프리셋 -->
+    <section class="presets no-print" aria-label="황금연휴 추천 조합">
+      <div class="presets-header">
+        <h2>원클릭 황금연휴 시뮬레이션</h2>
+        <button type="button" id="resetBtn" class="btn-text">선택 초기화</button>
+      </div>
+      <div class="preset-chips">
+        <button type="button" class="chip" data-preset="may">
+          <span class="chip-tag">연차 1일 → 5일 휴식</span>
+          <strong>5월 가정의 달 (5/4 화)</strong>
+        </button>
+        <button type="button" class="chip" data-preset="buddha">
+          <span class="chip-tag">연차 1일 → 4일 휴식</span>
+          <strong>부처님오신날 징검다리 (5/14 금)</strong>
+        </button>
+        <button type="button" class="chip" data-preset="chuseok">
+          <span class="chip-tag">연차 2일 → 9일 휴식</span>
+          <strong>추석 역대급 황금연휴 (9/13, 9/17)</strong>
+        </button>
+        <button type="button" class="chip" data-preset="yearEnd">
+          <span class="chip-tag">연차 4일 → 9일 휴식</span>
+          <strong>연말 성탄절 풀휴가 (12/28~31)</strong>
+        </button>
+      </div>
+    </section>
+
+    <!-- 범례 & 월 필터 -->
+    <section class="toolbar no-print">
+      <div class="legend">
+        <span class="legend-item"><i class="dot dot-holiday"></i>공휴일 · 대체공휴일</span>
+        <span class="legend-item"><i class="dot dot-leave"></i>내 연차</span>
+        <span class="legend-item"><i class="dot dot-memo"></i>개인 일정</span>
+        <span class="legend-item"><i class="dot dot-weekend"></i>주말</span>
+      </div>
+      <div class="view-mode">
+        <label class="toggle-label">
+          <input type="checkbox" id="onlyGoldenToggle" />
+          <span>3일 이상 연휴 달만 강조</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- 인쇄 전용 헤더 -->
+    <div class="print-only print-header">
+      <h1>2027 나만의 달력 &amp; 연휴 플래너</h1>
+      <p id="printSummary">2027년 대한민국 공휴일 · 대체공휴일 7일 반영</p>
+    </div>
+
+    <!-- 12개월 그리드 -->
+    <section id="calendarGrid" class="calendar-grid" aria-label="2027년 12개월 달력"></section>
+
+    <!-- 2027년 주요 체크포인트 -->
+    <section class="notes-card no-print">
+      <h2>2027년 달력 만들 때 꼭 체크할 3가지</h2>
+      <ul>
+        <li><strong>노동절(5/1)·제헌절(7/17) 첫 대체공휴일 적용:</strong> 토요일과 겹쳐 각각 <strong>5월 3일(월)</strong>, <strong>7월 19일(월)</strong>이 대체공휴일로 지정되었습니다.</li>
+        <li><strong>현충일(6/6)은 대체공휴일 제외:</strong> 일요일과 겹치지만 현행법상 대체공휴일 적용 대상이 아닙니다.</li>
+        <li><strong>추석 9일 황금연휴:</strong> 9/14(화)~9/16(목) 앞뒤로 9/13(월), 9/17(금) 연차 2개만 붙이면 9/11~9/19까지 총 9일 쉴 수 있습니다.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer no-print">
+    <p>KO9MA LAB 오픈소스 웹앱 · 서버 저장 없이 브라우저에만 안전하게 저장됩니다. · <a href="https://github.com/ko9ma7/2027-holiday-planner" target="_blank" rel="noopener">GitHub 저장소</a></p>
+  </footer>
+
+  <!-- 메모 입력 모달 -->
+  <dialog id="memoDialog" class="memo-dialog">
+    <form method="dialog" id="memoForm">
+      <h3 id="memoDialogTitle">일정 추가</h3>
+      <p class="memo-date-label" id="memoDateLabel"></p>
+      <label class="field">
+        <span>개인 일정 / 기념일 (최대 16자)</span>
+        <input type="text" id="memoInput" maxlength="16" placeholder="예: 엄마 생신, 결혼기념일" />
+      </label>
+      <label class="check-field">
+        <input type="checkbox" id="memoLeaveCheck" />
+        <span>이 날을 내 연차(휴가)로 표시</span>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" id="deleteMemoBtn" class="btn btn-danger-outline">일정 지우기</button>
+        <div class="spacer"></div>
+        <button type="button" id="cancelMemoBtn" class="btn btn-secondary">취소</button>
+        <button type="submit" class="btn btn-primary">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
